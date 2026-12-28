@@ -643,6 +643,8 @@ function render(data){
     ? `<span class="chip" style="background:#fdf0d6;color:#6b4f16">نتايج جزئية</span> ${slowN.length ? `المتاجر دي مجاوبتش في الوقت: ${slowN.map(esc).join("، ")} — فالنطاق ده مش السوق كله` : esc(p.partial_ar || "النتايج دي مش كاملة، فخد بالك إنها مش السوق كله")}`
     : "";
   const unreachLine = p.unreachable_ar ? `<span class="chip">متاجر مش متاحة</span> ${esc(p.unreachable_ar)}` : "";
+  // A store we could not refresh today is named, not silently missing.
+  const exclLine = p.excluded_ar ? `<span class="chip">مش داخلة المقارنة</span> ${esc(p.excluded_ar)}` : "";
   if (p.low && p.high) {
     $("priceCard").classList.remove("hidden");
     const brandLevel = p.level === "brand";
@@ -656,6 +658,7 @@ function render(data){
     if (p.category_note_ar) notes.push(`<span class="chip">نوع واحد</span> ${esc(p.category_note_ar)}`);
     if (partialLine) notes.push(partialLine);
     if (unreachLine) notes.push(unreachLine);
+    if (exclLine) notes.push(exclLine);
     if (p.price_sanity_ar) notes.push(`<span class="chip" style="background:#fbe3e6;color:#8a2f45">سعر أقل من السوق</span> ${esc(p.price_sanity_ar)}`);
     if (window.__ocr) {
       notes.unshift(`<span class="chip" style="background:#e9f4ec;color:#2f6b45">الموديل من الملصق</span> قارئ الملصق طلع <b>${esc(window.__ocr.model)}</b>${window.__ocr.brand ? " · " + esc(window.__ocr.brand) : ""}، فبحثنا بالسعر على طول من غير تحليل صورة.`);
@@ -756,6 +759,7 @@ function render(data){
       p.unavailable ? `<span class="chip">${p.no_match ? "مفيش نتائج" : "محتاج إعادة محاولة"}</span> ${esc(p.unavailable_ar || "الأسعار مش متاحة دلوقتي، جرّب تاني بعد دقيقة")}` : "",
       partialLine,
       unreachLine,
+      exclLine,
     ].filter(Boolean).map((n) => `<div class="nrow">${n}</div>`).join("");
     $("rOffers").innerHTML = (p.offers && p.offers.length)
       ? p.offers.map((o, i) => {
